@@ -1,12 +1,14 @@
 # PoE2 Chayula flame mute
 
-Silences the sound **Path of Exile 2** plays when your **Acolyte of Chayula** picks up a **Purple Flame of Chayula**, and keeps it silent after game updates and Steam's *Verify integrity of game files*.
+Silences the sound **Path of Exile 2** plays when your **Acolyte of Chayula** picks up a **Purple Flame of Chayula**, and the sounds of your **Wolf Pack** wolves dying and coming back. Keeps them silent after game updates and Steam's *Verify integrity of game files*.
 
 - Changes only the few sound samples listed below. Every other sound, including the red and blue flames' own sounds, stays as it is.
 - Never touches the running game, its memory or its network traffic: it only edits sound files on disk, while the game is closed.
 - A small watcher puts the silence back within seconds whenever the game or Steam restores an original file.
 
 ## What gets muted
+
+### Purple Flame of Chayula
 
 The pickup of a purple flame plays several sounds at once, so all of these are silenced (FMOD events under `event:/Sound Effects/Skills/4.0/`):
 
@@ -17,7 +19,19 @@ The pickup of a purple flame plays several sounds at once, so all of these are s
 | `Four_ActivationSurge.bank` | `ReservationGems/ActivationSurge/Activate_ChaosPurpleSG` | purple variant only |
 | `Four_ManaRemnants.bank` | `ReservationGems/ManaRemnants/Collect_FlashSG`, `Collect_OrbSG`, `Collect_BeamSG` | |
 
-`CollectSG` plays for red and blue flames too, so their pickup is quieter as well; their own sounds (`EPK_LifeSG`, `EPK_ManaSG`) stay. To mute less, remove entries from `TARGETS` at the top of `flame_mute.py`.
+`CollectSG` plays for red and blue flames too, so their pickup is quieter as well; their own sounds (`EPK_LifeSG`, `EPK_ManaSG`) stay.
+
+### Wolf Pack
+
+| Bank in `FMOD\Desktop` | Event | Note |
+|---|---|---|
+| `Four_WolfCompanion.bank` | `Primal/WolfCompanion/Vocals/DeathSG` | a wolf dies |
+| `Four_WolfCompanion.bank` | `Primal/WolfCompanion/Effects/SummonSG` | a wolf appears |
+| `Four_WolfCompanion.bank` | `Primal/WolfCompanion/Effects/UnsummonSG` | a wolf vanishes |
+
+The wolves' other sounds (howl, growl, bite, flinch, steps) stay.
+
+To mute less, remove entries from `TARGETS` at the top of `flame_mute.py`.
 
 ## Install
 

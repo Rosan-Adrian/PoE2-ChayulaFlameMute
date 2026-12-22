@@ -1,8 +1,9 @@
 """PoE2 Chayula flame mute.
 
 Silences the sound Path of Exile 2 plays when an Acolyte of Chayula picks up a
-purple flame (Purple Flame of Chayula), and keeps it silent after game updates
-and Steam "Verify integrity of game files".
+purple flame (Purple Flame of Chayula), and the sounds of Wolf Pack wolves dying
+and coming back. Keeps them silent after game updates and Steam "Verify integrity
+of game files".
 
 The sounds live in FMOD Studio banks in <game>\\FMOD\\Desktop. Each targeted
 sample is Vorbis inside FSB5. Every Vorbis audio packet of it is replaced by a
@@ -37,6 +38,9 @@ TARGETS = {
     # ReservationGems/ManaRemnants: Collect_FlashSG, Collect_OrbSG, Collect_BeamSG
     # (AppearSG and Idle_LoopSG stay)
     "Four_ManaRemnants.bank": ["Collect_Flash_", "Collect_Orb_", "Collect_Beam_"],
+    # Primal/WolfCompanion (Wolf Pack): Vocals/DeathSG, Effects/SummonSG (a wolf appears)
+    # and Effects/UnsummonSG (it vanishes). Howl, growl, bite, steps and the rest stay.
+    "Four_WolfCompanion.bank": ["Death_", "Summon_", "Unsummon_"],
 }
 
 GAME_FOLDER = "Path of Exile 2"
