@@ -1,10 +1,12 @@
 # PoE2 Chayula flame mute
 
-Silences the sound **Path of Exile 2** plays when your **Acolyte of Chayula** picks up a **Purple Flame of Chayula**, and the sounds of your **Wolf Pack** wolves dying and coming back. Keeps them silent after game updates and Steam's *Verify integrity of game files*.
+Silences the sound **Path of Exile 2** plays when your **Acolyte of Chayula** picks up a **Purple Flame of Chayula**, the sounds of your **Wolf Pack** wolves dying and coming back, and the sounds of gaining and spending **charges**. Keeps them silent after game updates and Steam's *Verify integrity of game files*.
 
 - Changes only the few sound samples listed below. Every other sound, including the red and blue flames' own sounds, stays as it is.
 - Never touches the running game, its memory or its network traffic: it only edits sound files on disk, while the game is closed.
 - A small watcher puts the silence back within seconds whenever the game or Steam restores an original file.
+
+**Pe scurt, în română:** oprește sunetul de la ridicarea flăcărilor mov (Monk, Acolyte of Chayula), sunetele lupilor din Wolf Pack când mor sau reapar și sunetele de charges. Restul sunetelor rămân, iar după un update al jocului oprirea se reface singură. Instalare: închide jocul, apoi dublu-click pe `install.cmd` (necesită Python 3).
 
 ## What gets muted
 
@@ -29,7 +31,18 @@ The pickup of a purple flame plays several sounds at once, so all of these are s
 | `Four_WolfCompanion.bank` | `Primal/WolfCompanion/Effects/SummonSG` | a wolf appears |
 | `Four_WolfCompanion.bank` | `Primal/WolfCompanion/Effects/UnsummonSG` | a wolf vanishes |
 
+| `Wolf.bank` | `Vocal/DeathSG`, `KnockdownASG`, `KnockdownBSG` under `event:/Sound Effects/MonsterSounds/4.0/Part1/Act1/G1_2/Wolf/` | a wolf dies; enemy wolves use the same sounds |
+
 The wolves' other sounds (howl, growl, bite, flinch, steps) stay.
+
+### Charges
+
+| Bank in `FMOD\Desktop` | Event | Note |
+|---|---|---|
+| `Four_Charges.bank` | `Misc/Charges/GainChargeSG`, `Frenzy_Charge_GainSG` | gaining a charge |
+| `Four_Charges.bank` | `Misc/Charges/Charge_ConsumeSG` | spending charges |
+
+Charge effects from the shop have their own banks and are not muted. If an older script already renamed `Four_Charges.bank` or `Wolf.bank` (`.poe2-muted`, `.poe2mute`), the bank counts as muted and is left alone.
 
 To mute less, remove entries from `TARGETS` at the top of `flame_mute.py`.
 
@@ -38,7 +51,7 @@ To mute less, remove entries from `TARGETS` at the top of `flame_mute.py`.
 Needs Windows and [Python 3](https://www.python.org/downloads/) (no extra packages). Works with the Steam version; it finds the game in any Steam library.
 
 1. Download this repository (*Code > Download ZIP*) and unpack it somewhere it can stay, for example `Documents\PoE2-ChayulaFlameMute`.
-2. In that folder, run:
+2. Double-click `install.cmd`, or run this in that folder:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File install.ps1
@@ -69,7 +82,7 @@ Then, to get the sounds back right away: Steam > Path of Exile 2 > Properties > 
 
 The sounds are FMOD Studio banks (`.bank`) with Vorbis samples inside an FSB5 block. For each targeted sample, every Vorbis audio packet is replaced by a silent packet of exactly the same length: the packet type, block mode and window bits stay, and every channel's floor is marked unused, so the decoder outputs exact zeros. The file keeps its size and every offset, so nothing else in the bank moves. If a game update changes the layout so that a bank no longer reads as expected, the script leaves that file untouched and writes the error to `mute.log`.
 
-Tested with Path of Exile 2 on Steam (FMOD 2.03.11): the muted events render to exact silence through the game's own FMOD libraries, and the other events in the same banks render unchanged.
+Tested with Path of Exile 2 on Steam (FMOD 2.03.11): the muted events render to exact silence through the game's own FMOD libraries, and the other events in the same banks render unchanged. `Wolf.bank` and `Four_Charges.bank` (added in 1.2.0) were checked by decoding every sample: the muted ones decode to exact silence, the others are unchanged.
 
 ## Note
 

@@ -1,8 +1,8 @@
 """PoE2 Chayula flame mute.
 
 Silences the sound Path of Exile 2 plays when an Acolyte of Chayula picks up a
-purple flame (Purple Flame of Chayula), and the sounds of Wolf Pack wolves dying
-and coming back. Keeps them silent after game updates and Steam "Verify integrity
+purple flame (Purple Flame of Chayula), the sounds of Wolf Pack wolves dying and
+coming back, and the sounds of gaining and spending charges. Keeps them silent after game updates and Steam "Verify integrity
 of game files".
 
 The sounds live in FMOD Studio banks in <game>\\FMOD\\Desktop. Each targeted
@@ -41,7 +41,16 @@ TARGETS = {
     # Primal/WolfCompanion (Wolf Pack): Vocals/DeathSG, Effects/SummonSG (a wolf appears)
     # and Effects/UnsummonSG (it vanishes). Howl, growl, bite, steps and the rest stay.
     "Four_WolfCompanion.bank": ["Death_", "Summon_", "Unsummon_"],
+    # Monsters/Act1/G1_2/Wolf: Vocal/DeathSG, KnockdownASG, KnockdownBSG. Shared with
+    # enemy wolves; their attacks, howls, growls and steps stay.
+    "Wolf.bank": ["Death_", "Wolf_Vocal_Knockdown"],
+    # Misc/Charges: GainChargeSG, Frenzy_Charge_GainSG, Charge_ConsumeSG (the whole bank)
+    "Four_Charges.bank": ["Charge_"],
 }
+
+# Older scripts silenced a bank by renaming it. While only the renamed file exists,
+# the game has no such sound, so the bank counts as muted.
+RENAMED = (".poe2-muted", ".poe2mute")
 
 GAME_FOLDER = "Path of Exile 2"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -199,9 +208,15 @@ def backup_original(name, data):
         log(f"backup of the original: {dst}")
 
 
+def renamed_away(path):
+    return not os.path.exists(path) and any(os.path.exists(path + s) for s in RENAMED)
+
+
 def patch_one(name, prefixes, log_locked=True):
     """Returns 'ok', 'already', 'locked' or 'error'."""
     path = os.path.join(BANK_DIR, name)
+    if renamed_away(path):
+        return "already"
     try:  # reading works while the game runs: an already muted bank needs no write
         if not patch_bank(path, prefixes)[2]:
             return "already"
@@ -273,6 +288,9 @@ def status(argv=()):
     print("Game sounds:", BANK_DIR)
     rc = 0
     for name, prefixes in TARGETS.items():
+        if renamed_away(os.path.join(BANK_DIR, name)):
+            print(f"  {name}: muted (renamed by an older script)")
+            continue
         try:
             _, _, changes, names = patch_bank(os.path.join(BANK_DIR, name), prefixes)
             if not changes:

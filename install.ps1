@@ -1,5 +1,5 @@
 <#
-Mutes the Chayula flame pickup sound now and installs the watcher as a scheduled
+Mutes the flame pickup, Wolf Pack and charge sounds now and installs the watcher as a scheduled
 task for the current user. The task starts the watcher at logon, and every
 2 minutes it starts it again if it stopped. No admin rights needed.
 
@@ -43,7 +43,7 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
     -Hidden -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $atLogon, $every2min -Settings $settings `
-    -Principal $principal -Description "Keeps the Chayula flame pickup sound muted in Path of Exile 2 ($script)." -Force | Out-Null
+    -Principal $principal -Description "Keeps the flame pickup, Wolf Pack and charge sounds muted in Path of Exile 2 ($script)." -Force | Out-Null
 Start-ScheduledTask -TaskName $TaskName
 
 Write-Host ''
