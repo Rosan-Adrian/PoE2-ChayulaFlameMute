@@ -1,5 +1,5 @@
 <#
-Mutes the flame pickup, Wolf Pack and charge sounds now and installs the watcher as a scheduled
+Mutes the flame pickup, Wolf Pack and charge sounds, gives the Ranger the Druid's voice, and installs the watcher as a scheduled
 task for the current user. The task starts the watcher at logon, and every
 2 minutes it starts it again if it stopped. No admin rights needed.
 
@@ -30,6 +30,9 @@ if ($GamePath) {
     $gameArgs = @('--game', $GamePath)
     $taskArgs += " --game `"$GamePath`""
 }
+
+# an older watcher keeps running the old script: stop it first
+if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $TaskName }
 
 # mute now; exit code 1 only means the game is running and holds the files
 & $exe $script @gameArgs
